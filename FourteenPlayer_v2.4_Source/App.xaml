@@ -1,0 +1,59 @@
+<Application x:Class="FourteenPlayer.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <!-- Dynamic Theme Colors (Default: Dark) -->
+        <SolidColorBrush x:Key="BgDark" Color="#0C0E14" />
+        <SolidColorBrush x:Key="BgHeader" Color="#131722" />
+        <SolidColorBrush x:Key="BgCard" Color="#151924" />
+        <SolidColorBrush x:Key="BgCardSub" Color="#161C2A" />
+        <SolidColorBrush x:Key="BgCardInner" Color="#141722" />
+        <SolidColorBrush x:Key="BgCardHover" Color="#1E2330" />
+        <SolidColorBrush x:Key="BgActive" Color="#252D3D" />
+        <SolidColorBrush x:Key="BorderColor" Color="#252C3C" />
+        <SolidColorBrush x:Key="BorderSubtle" Color="#1E2838" />
+        <SolidColorBrush x:Key="BorderCard" Color="#25324A" />
+        <SolidColorBrush x:Key="AccentColor" Color="#10B981" />
+        <SolidColorBrush x:Key="AccentHover" Color="#34D399" />
+        <SolidColorBrush x:Key="AccentGlow" Color="#059669" />
+        <SolidColorBrush x:Key="TextPrimary" Color="#F9FAFB" />
+        <SolidColorBrush x:Key="TextSecondary" Color="#9CA3AF" />
+        <SolidColorBrush x:Key="TextMuted" Color="#6B7280" />
+        <SolidColorBrush x:Key="InputBg" Color="#181D29" />
+        <SolidColorBrush x:Key="InputBorder" Color="#2F3A50" />
+        <SolidColorBrush x:Key="ModalBg" Color="#131722" />
+        <SolidColorBrush x:Key="ModalHeaderBg" Color="#181E2C" />
+        <SolidColorBrush x:Key="ModalFooterBg" Color="#161A26" />
+        <SolidColorBrush x:Key="ModalBorder" Color="#283246" />
+        <SolidColorBrush x:Key="ScrollThumb" Color="#374151" />
+        <SolidColorBrush x:Key="TrackHoverBg" Color="#1E2330" />
+        <SolidColorBrush x:Key="TrackSelectedBg" Color="#183329" />
+        <SolidColorBrush x:Key="BtnSurface" Color="#1E2330" />
+        <SolidColorBrush x:Key="BtnBorder" Color="#353E52" />
+        
+        <!-- Clean ScrollBar Style -->
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Width" Value="6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Track x:Name="PART_Track" IsDirectionReversed="true">
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="{x:Type Thumb}">
+                                            <Border CornerRadius="3" Background="{DynamicResource ScrollThumb}"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Application.Resources>
+</Application>
