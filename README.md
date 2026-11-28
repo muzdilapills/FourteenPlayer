@@ -7,8 +7,8 @@
 ### Тактильный и лёгкий музыкальный плеер для Windows и Android
 **Фирменный стиль Dark Emerald («тёмный титан и полированный изумруд»), минимальная нагрузка и глубокая интеграция с системой**
 
-[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20(v2.4.2)-0078D6?style=for-the-badge&logo=windows)](https://github.com/muzdilapills/FourteenPlayer/releases)
-[![Android](https://img.shields.io/badge/Android-10%2B%20(v2.0)-3DDC84?style=for-the-badge&logo=android)](https://github.com/muzdilapills/FourteenPlayer/releases)
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20-0078D6?style=for-the-badge&logo=windows)](https://github.com/muzdilapills/FourteenPlayer/releases)
+[![Android](https://img.shields.io/badge/Android-10%2B%20-3DDC84?style=for-the-badge&logo=android)](https://github.com/muzdilapills/FourteenPlayer/releases)
 [![Theme](https://img.shields.io/badge/Theme-Dark%20Emerald%20Tactile-10B981?style=for-the-badge)](https://github.com/muzdilapills/FourteenPlayer)
 [![Releases](https://img.shields.io/badge/Releases-GitHub-brightgreen?style=for-the-badge&logo=github)](https://github.com/muzdilapills/FourteenPlayer/releases)
 
@@ -20,12 +20,12 @@
 
 **FourteenPlayer** — это кроссплатформенный локальный (и с поддержкой SoundCloud на ПК) музыкальный проигрыватель в едином тёмно-изумрудном тактильном дизайне (`#0C0E14` / `#10B981`). Проект состоит из двух версий:
 
-- **FourteenPlayer for Windows (`v2.4.2`)** — десктопный плеер на C# / WPF (.NET 9).
-- **FourteenPlayer for Android (`v2.0`, тег `a2.0`)** — мобильный плеер на нативной Java (Android 10+).
+- **FourteenPlayer for Windows** — десктопный плеер на C# / WPF (.NET 9).
+- **FourteenPlayer for Android** — мобильный плеер на нативной Java (Android 10+).
 
 ---
 
-## 💻 FourteenPlayer for Windows (`v2.4.2`)
+## 💻 FourteenPlayer for Windows
 
 ### ✨ Основные возможности
 - **Нативная интеграция с Windows SMTC**: отображение текущего трека, исполнителя, альбома и обложки в системном оверлее громкости Windows, управление медиаклавишами клавиатуры и гарнитур.
@@ -61,7 +61,7 @@
 
 ---
 
-## 📱 FourteenPlayer for Android (`v2.0`)
+## 📱 FourteenPlayer for Android
 
 ### ✨ Основные возможности
 - **Увеличенный Dark Emerald интерфейс и векторные иконки**: крупная карточка Now Playing, чёткие векторные иконки вместо системных эмодзи, настраиваемая обложка (из галереи или стандартный стиль) и никнейм пользователя в шапке.
@@ -84,11 +84,11 @@
 
 ### Windows
 1. Перейдите в [Релизы на GitHub](https://github.com/muzdilapills/FourteenPlayer/releases).
-2. Скачайте **`FourteenPlayer_v2.4.2_Setup.exe`** и запустите установщик.
+2. Скачайте **`FourteenPlayer_v?.?_Setup.exe`** и запустите установщик.
 
 ### Android
 1. Перейдите в [Релизы на GitHub](https://github.com/muzdilapills/FourteenPlayer/releases) (тег **`a2.0`**).
-2. Скачайте **`FourteenPlayer_v2.0.apk`**, установите на Android 10+ и выдайте разрешение на доступ к аудиофайлам.
+2. Скачайте **`FourteenPlayer_v?.?apk`**, установите на Android 10+ и выдайте разрешение на доступ к аудиофайлам.
 
 ---
 
