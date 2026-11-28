@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FourteenPlayer</string>
+    <string name="app_version">v2.0</string>
+    <string name="app_update_tag">a2.0</string>
+    <string name="app_tagline">Современный тактильный плеер для Android 10+</string>
+
+    <!-- Player Controls -->
+    <string name="playback_ready_title">Выберите трек для воспроизведения</string>
+    <string name="playback_ready_subtitle">FourteenPlayer готов к работе</string>
+    <string name="time_zero">0:00</string>
+    <string name="volume_default_percent">70%</string>
+    <string name="track_count_format">%d треков</string>
+    <string name="empty_playlist_message">Плейлист пуст\nНажмите «+ Файлы» или «+ Папка», чтобы добавить музыку</string>
+
+    <!-- Buttons & Toolbar -->
+    <string name="btn_add_files">+ Файлы</string>
+    <string name="btn_add_folder">+ Папка</string>
+    <string name="btn_add_playlist">+ Плейлист</string>
+    <string name="btn_clear">Очистить</string>
+    <string name="btn_done">Готово</string>
+    <string name="btn_cancel">Отмена</string>
+    <string name="btn_save">Сохранить</string>
+    <string name="btn_delete">Удалить</string>
+    <string name="btn_choose_cover">Выбрать фото...</string>
+    <string name="btn_default">По умолчанию</string>
+    <string name="btn_apply_launcher_icon">Установить на рабочий стол</string>
+    <string name="btn_active_launcher_icon">✓ Активен на рабочем столе</string>
+
+    <!-- Tabs & Sections -->
+    <string name="tab_added">Добавленное</string>
+    <string name="tab_playlists_dropdown">Плейлисты</string>
+    <string name="tab_personalization">Персонализация</string>
+    <string name="tab_controls">Управление</string>
+    <string name="tab_about">О программе</string>
+
+    <!-- Search -->
+    <string name="search_hint">Поиск по названию, исполнителю или альбому...</string>
+
+    <!-- Personalization -->
+    <string name="personalization_player_cover_title">Значок и обложка в плеере:</string>
+    <string name="personalization_player_cover_desc">Выберите значок, который будет отображаться в шапке плеера, карточке трека и системных уведомлениях Android.</string>
+    <string name="personalization_launcher_icon_title">Значок на рабочем столе телефона:</string>
+    <string name="personalization_launcher_icon_desc">Выберите один из фирменных стилей значка FourteenPlayer. Он мгновенно изменится на главном экране вашего телефона.</string>
+    <string name="personalization_enable_playlists">Плейлисты (ВКЛ / ВЫКЛ)</string>
+    <string name="personalization_enable_playlists_desc">Включает строку с вкладками плейлистов и кнопку «+ Плейлист». При выключении плейлисты скрываются.</string>
+    <string name="personalization_perf_stats">Показывать нагрузку приложения на систему</string>
+    <string name="personalization_perf_stats_desc">В нижней строке отображается расход оперативной памяти (ОЗУ) и статус аудиодвижка Fourteen Audio Engine.</string>
+
+    <!-- Status Bar -->
+    <string name="status_bar_format">Fourteen Audio Engine • RAM: %d MB • Android 10+</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_settings_title">Настройки FourteenPlayer</string>
+    <string name="dialog_rename_title">Переименовать трек</string>
+    <string name="dialog_new_playlist_title">Новый плейлист</string>
+    <string name="dialog_nickname_title">Никнейм пользователя</string>
+    <string name="dialog_nickname_desc">Придумайте никнейм для FourteenPlayer. Он будет отображаться в шапке плеера.</string>
+    <string name="dialog_nickname_hint">Ваш никнейм (например, muzdilapills)</string>
+    <string name="dialog_playlist_name_hint">Название плейлиста...</string>
+    <string name="dialog_rename_hint">Новое название трека...</string>
+    <string name="dialog_confirm_clear_title">Очистить список воспроизведения?</string>
+    <string name="dialog_confirm_clear_msg">Вы уверены, что хотите удалить все треки из текущего плейлиста? Файлы на устройстве затронуты не будут.</string>
+
+    <!-- About Section -->
+    <string name="about_app_name">FourteenPlayer for Android v2.0</string>
+    <string name="about_developer">Разработчик: muzdilapills</string>
+    <string name="about_release_site">Официальный сайт и релизы:</string>
+    <string name="about_author_github">Официальная страница автора:</string>
+    <string name="about_telegram_news">Официальный телеграм канал с новостями:</string>
+    <string name="link_github_releases">https://github.com/muzdilapills/FourteenPlayer/releases</string>
+    <string name="link_github_author">https://github.com/muzdilapills</string>
+    <string name="link_telegram_channel">https://t.me/muzdilapills</string>
+    <string name="about_user_nickname_label">Никнейм пользователя:</string>
+    <string name="about_btn_change_nick">Сменить ник</string>
+
+    <!-- Notification & Overlays -->
+    <string name="notification_channel_name">FourteenPlayer Воспроизведение</string>
+    <string name="notification_channel_desc">Управление музыкой и отображение системного оверлея на экране блокировки</string>
+</resources>

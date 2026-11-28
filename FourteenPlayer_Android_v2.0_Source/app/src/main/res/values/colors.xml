@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Emerald Tactile Palette (FourteenPlayer) -->
+    <color name="bg_dark">#0C0E14</color>
+    <color name="bg_header">#131722</color>
+    <color name="bg_card">#151924</color>
+    <color name="bg_card_sub">#161C2A</color>
+    <color name="bg_card_inner">#141722</color>
+    <color name="bg_card_hover">#1E2330</color>
+    <color name="bg_active">#183329</color>
+    <color name="border_color">#252C3C</color>
+    <color name="border_subtle">#1E2838</color>
+    <color name="border_card">#25324A</color>
+    
+    <!-- Emerald Accents -->
+    <color name="accent_emerald">#10B981</color>
+    <color name="accent_hover">#34D399</color>
+    <color name="accent_glow">#059669</color>
+    <color name="accent_dark">#047857</color>
+    <color name="accent_subtle">#102E24</color>
+
+    <!-- Typography -->
+    <color name="text_primary">#F9FAFB</color>
+    <color name="text_secondary">#9CA3AF</color>
+    <color name="text_muted">#6B7280</color>
+    
+    <!-- Input & Controls -->
+    <color name="input_bg">#181D29</color>
+    <color name="input_border">#2F3A50</color>
+    <color name="btn_surface">#1E2330</color>
+    <color name="btn_border">#353E52</color>
+    
+    <!-- Modal Dialogs -->
+    <color name="modal_bg">#131722</color>
+    <color name="modal_header_bg">#181E2C</color>
+    <color name="modal_footer_bg">#161A26</color>
+    <color name="modal_border">#283246</color>
+    <color name="modal_scrim">#B3000000</color>
+
+    <!-- Semantic -->
+    <color name="color_danger">#EF4444</color>
+    <color name="color_danger_border">#7F1D1D</color>
+    <color name="color_success">#10B981</color>
+    
+    <!-- Transparents -->
+    <color name="transparent">#00000000</color>
+</resources>
