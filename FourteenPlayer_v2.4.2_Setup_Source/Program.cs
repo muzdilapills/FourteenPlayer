@@ -112,6 +112,11 @@ internal static class Program
 
         string exePath = Path.Combine(targetDir, "FourteenPlayer.exe");
         string iconPath = Path.Combine(targetDir, "app_icon.ico");
+        string scMusicDir = Path.Combine(targetDir, "SCmusic");
+        if (!Directory.Exists(scMusicDir))
+        {
+            Directory.CreateDirectory(scMusicDir);
+        }
 
         // 3. Shortcuts
         if (createDesktopShortcut)
@@ -198,8 +203,8 @@ internal static class Program
             using RegistryKey? key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\FourteenPlayer");
             if (key != null)
             {
-                key.SetValue("DisplayName", "FourteenPlayer v2.4");
-                key.SetValue("DisplayVersion", "2.4.0");
+                key.SetValue("DisplayName", "FourteenPlayer v2.4.2");
+                key.SetValue("DisplayVersion", "2.4.2");
                 key.SetValue("Publisher", "muzdilapills");
                 key.SetValue("InstallLocation", targetDir);
                 key.SetValue("DisplayIcon", iconPath);

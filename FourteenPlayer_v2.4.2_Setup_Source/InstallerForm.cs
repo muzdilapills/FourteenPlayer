@@ -52,7 +52,7 @@ public class InstallerForm : Form
 
     private void InitializeComponent()
     {
-        Text = "Установка FourteenPlayer v2.4";
+        Text = "Установка FourteenPlayer v2.4.2";
         Size = new Size(500, 395);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -82,7 +82,7 @@ public class InstallerForm : Form
 
         Label lblTitle = new()
         {
-            Text = "FourteenPlayer v2.4",
+            Text = "FourteenPlayer v2.4.2",
             Font = new Font("Segoe UI", 13.5f, FontStyle.Bold),
             ForeColor = Color.FromArgb(16, 185, 129),
             BackColor = Color.Transparent,
@@ -296,7 +296,7 @@ public class InstallerForm : Form
             });
 
             _progressBar.Value = 100;
-            _lblStatus.Text = "FourteenPlayer v2.4 успешно установлен!";
+            _lblStatus.Text = "FourteenPlayer v2.4.2 успешно установлен!";
             _lblStatus.ForeColor = Color.FromArgb(16, 185, 129);
             _btnInstall.Text = "Запустить";
             _btnInstall.Enabled = true;

@@ -1,0 +1,324 @@
+<Window x:Class="FourteenPlayer.SoundCloudWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SoundCloud — Поиск и загрузка"
+        Width="640" Height="600"
+        MinWidth="460" MinHeight="420"
+        Icon="app_icon.ico"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        ResizeMode="CanResizeWithGrip"
+        ShowInTaskbar="False"
+        Background="{DynamicResource ModalBg}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Closing="Window_Closing"
+        StateChanged="Window_StateChanged">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="46"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="ScFlatBtn" TargetType="{x:Type Button}">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="border" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource BtnBorder}" Background="{DynamicResource BtnSurface}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BgCardHover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BgActive}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ScTitleBtn" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="5" Margin="2,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BgCardHover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BgActive}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ScDangerBtn" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="#DC2626"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#EF4444"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#B91C1C"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="RootBorder" Background="{DynamicResource ModalBg}" BorderBrush="{DynamicResource ModalBorder}" BorderThickness="1.2">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46"/> <!-- Header -->
+                <RowDefinition Height="Auto"/> <!-- Search + Filters -->
+                <RowDefinition Height="*"/> <!-- Results List -->
+                <RowDefinition Height="Auto"/> <!-- Progress -->
+                <RowDefinition Height="46"/> <!-- Footer -->
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Border Grid.Row="0" Background="{DynamicResource ModalHeaderBg}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,0,1" Padding="14,0">
+                <Grid VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Viewbox Width="16" Height="16" Margin="0,0,8,0">
+                            <Canvas Width="24" Height="24">
+                                <Path Fill="#10B981" Data="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="SoundCloud — Поиск и загрузка" FontWeight="Bold" FontSize="13.5" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button x:Name="BtnMaximizeRestore" Style="{StaticResource ScTitleBtn}" Click="BtnMaximizeRestore_Click" ToolTip="Развернуть / Восстановить">
+                            <TextBlock x:Name="TxtMaximizeIcon" Text="□" FontSize="12" FontWeight="Bold"/>
+                        </Button>
+                        <Button Style="{StaticResource ScTitleBtn}" Click="BtnClose_Click" ToolTip="Закрыть (Esc)">
+                            <TextBlock Text="✕" FontSize="12" FontWeight="Bold"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Search & Filter Area -->
+            <StackPanel Grid.Row="1" Margin="14,12,14,8">
+                <!-- Input Box -->
+                <Border Background="{DynamicResource BgCardInner}" CornerRadius="6" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" Height="36" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtSoundCloudUrl" Grid.Column="0" Background="Transparent" BorderThickness="0"
+                                 Foreground="{DynamicResource TextPrimary}" FontSize="12" VerticalContentAlignment="Center"
+                                 Padding="10,0" KeyDown="TxtSoundCloudUrl_KeyDown" TextChanged="TxtSoundCloudUrl_TextChanged"/>
+                        <TextBlock x:Name="TxtSoundCloudPlaceholder" Grid.Column="0" Text="Поиск трека, альбома или ссылка soundcloud.com/..."
+                                   FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="10,9,0,0" IsHitTestVisible="False"/>
+                        <Button x:Name="BtnPasteSoundCloud" Grid.Column="1" Content="Вставить" Style="{StaticResource ScTitleBtn}"
+                                Height="26" Width="66" Margin="0,0,4,0" FontSize="10.5" Click="BtnPasteSoundCloud_Click"/>
+                        <Button x:Name="BtnSearchSoundCloud" Grid.Column="2" Content="Найти" Style="{StaticResource ScFlatBtn}"
+                                Height="26" Width="78" Margin="0,0,4,0" FontSize="11" FontWeight="Bold" Click="BtnSearchSoundCloud_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Filter Tabs -->
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnScFilterAll" Content="Все" Tag="All" Style="{StaticResource ScFlatBtn}" Height="26" Padding="10,2" Margin="0,0,6,0" FontSize="10.5" BorderBrush="#10B981" Click="BtnScFilter_Click"/>
+                        <Button x:Name="BtnScFilterTracks" Content="Треки" Tag="Tracks" Style="{StaticResource ScTitleBtn}" Width="Auto" Height="26" Padding="10,2" Margin="0,0,6,0" FontSize="10.5" Click="BtnScFilter_Click"/>
+                        <Button x:Name="BtnScFilterAlbums" Content="Альбомы" Tag="Albums" Style="{StaticResource ScTitleBtn}" Width="Auto" Height="26" Padding="10,2" Margin="0,0,6,0" FontSize="10.5" Click="BtnScFilter_Click"/>
+                        <Button x:Name="BtnScFilterPlaylists" Content="Плейлисты" Tag="Playlists" Style="{StaticResource ScTitleBtn}" Width="Auto" Height="26" Padding="10,2" Margin="0,0,6,0" FontSize="10.5" Click="BtnScFilter_Click"/>
+                    </StackPanel>
+                    <Button x:Name="BtnDownloadSoundCloud" Content="Скачать по ссылке" Style="{StaticResource ScFlatBtn}"
+                            HorizontalAlignment="Right" Height="26" Padding="10,2" FontSize="10.5" Visibility="Collapsed"
+                            Click="BtnDownloadSoundCloud_Click"/>
+                </Grid>
+
+                <!-- Collection Drill-Down Bar -->
+                <Border x:Name="ScCollectionHeader" Visibility="Collapsed" Background="{DynamicResource BgCardSub}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,8,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="BtnScBackToSearch" Grid.Column="0" Content="← Назад" Style="{StaticResource ScTitleBtn}" Width="Auto" Height="24" Padding="8,0" FontSize="10.5" Margin="0,0,8,0" Click="BtnScBackToSearch_Click"/>
+                        <TextBlock x:Name="TxtScCollectionTitle" Grid.Column="1" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <Button x:Name="BtnScDownloadCollection" Grid.Column="2" Content="Скачать всё" Style="{StaticResource ScFlatBtn}" Height="24" Padding="10,0" FontSize="10.5" FontWeight="Bold" Margin="8,0,0,0" Click="BtnScDownloadCollection_Click"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Search Results List (stretches freely with window size) -->
+            <Grid Grid.Row="2" Margin="14,0,14,8">
+                <Border Background="{DynamicResource BgCardSub}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" CornerRadius="8" Padding="4">
+                    <Grid>
+                        <ListBox x:Name="SoundCloudResultsList" Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ScrollViewer.CanContentScroll="True"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 SelectionMode="Single"
+                                 MouseDoubleClick="SoundCloudResultsList_MouseDoubleClick">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="{x:Type ListBoxItem}">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Padding" Value="8,6"/>
+                                    <Setter Property="Margin" Value="0,1"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                <Border x:Name="itemBorder" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="itemBorder" Property="Background" Value="{DynamicResource TrackHoverBg}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="itemBorder" Property="Background" Value="{DynamicResource BgActive}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Kind Badge -->
+                                        <Border x:Name="KindBadge" Grid.Column="0" CornerRadius="4" Padding="6,2" Margin="0,0,10,0" VerticalAlignment="Center" Background="#143D30" BorderBrush="#10B981" BorderThickness="1">
+                                            <TextBlock x:Name="KindBadgeText" Text="{Binding KindLabel}" FontSize="8.5" FontWeight="Bold" Foreground="#10B981"/>
+                                        </Border>
+
+                                        <!-- Title & Author -->
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+
+                                        <!-- Row Action Buttons -->
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button x:Name="BtnRowOpen" Content="Открыть" Style="{StaticResource ScTitleBtn}"
+                                                    Width="Auto" Height="26" Padding="8,0" Margin="0,0,4,0" FontSize="10.5"
+                                                    Tag="{Binding}" Click="BtnScOpenItem_Click" Visibility="Collapsed"/>
+                                            <Button x:Name="BtnRowDownload" Content="Скачать" Style="{StaticResource ScFlatBtn}"
+                                                    Height="26" Padding="10,0" FontSize="10.5" FontWeight="SemiBold"
+                                                    Tag="{Binding}" Click="BtnScDownloadItem_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsCollection}" Value="True">
+                                            <Setter TargetName="BtnRowOpen" Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding KindLabel}" Value="АЛЬБОМ">
+                                            <Setter TargetName="KindBadge" Property="Background" Value="#1E293B"/>
+                                            <Setter TargetName="KindBadge" Property="BorderBrush" Value="#3B82F6"/>
+                                            <Setter TargetName="KindBadgeText" Property="Foreground" Value="#60A5FA"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding KindLabel}" Value="ПЛЕЙЛИСТ">
+                                            <Setter TargetName="KindBadge" Property="Background" Value="#2D2212"/>
+                                            <Setter TargetName="KindBadge" Property="BorderBrush" Value="#F59E0B"/>
+                                            <Setter TargetName="KindBadgeText" Property="Foreground" Value="#FBBF24"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock x:Name="TxtScResultsHint"
+                                   Text="Введите название трека, альбома или плейлиста и нажмите «Найти».&#x0a;Также можно вставить прямую ссылку soundcloud.com."
+                                   FontSize="12" Foreground="{DynamicResource TextMuted}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                                   Padding="16" TextWrapping="Wrap"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Progress & Status -->
+            <StackPanel Grid.Row="3" Margin="14,0,14,10">
+                <ProgressBar x:Name="PbSoundCloud" Height="5" Minimum="0" Maximum="100" Value="0"
+                             Foreground="#10B981" Background="{DynamicResource BgCardInner}" BorderThickness="0" Margin="0,0,0,6"/>
+                <TextBlock x:Name="TxtSoundCloudStatus" Text="Готово к поиску и скачиванию в SCmusic"
+                           FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" MinHeight="16" Margin="0,0,0,4"/>
+                <TextBlock Text="Если не скачивается трек, включите zapret (Подробнее в тгк автора)"
+                           FontSize="10.5" Foreground="#F59E0B" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Cursor="Hand" ToolTip="Открыть Telegram-канал автора (https://t.me/muzdilapills)"
+                           MouseLeftButtonUp="TxtZapretHint_MouseLeftButtonUp"/>
+            </StackPanel>
+
+            <!-- Footer -->
+            <Border Grid.Row="4" Background="{DynamicResource ModalFooterBg}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,1,0,0" Padding="14,0,20,0">
+                <Grid VerticalAlignment="Center">
+                    <TextBlock Text="📁 Сохраняется в SCmusic рядом с плеером → «Добавленное»" FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="BtnCancelSoundCloudDownload" Content="Прервать" Style="{StaticResource ScDangerBtn}" Width="82" Height="30" Margin="0,0,8,0"
+                                FontSize="11" Padding="8,0" Visibility="Collapsed" Click="BtnCancelSoundCloudDownload_Click"/>
+                        <Button Content="Закрыть" Style="{StaticResource ScTitleBtn}" Width="75" Height="30"
+                                FontSize="11.5" FontWeight="SemiBold" Click="BtnClose_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

@@ -59,7 +59,7 @@ public partial class MainWindow : Window
     private enum UpdateCheckState { Checking, UpToDate, UpdateAvailable, Error }
     private UpdateCheckState _updateState = UpdateCheckState.Checking;
     private const string WebsiteReleasesUrl = "https://github.com/muzdilapills/FourteenPlayer/releases";
-    private const string CurrentAppVersion = "2.4";
+    private const string CurrentAppVersion = "2.4.2";
     private const string AuthorGithubUrl = "https://github.com/muzdilapills";
     private const string AuthorTelegramUrl = "https://t.me/muzdilapills";
 
@@ -76,6 +76,7 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<QueueTrackItem> _queueDisplayItems = new();
 
     // CPU Performance tracking
+    private readonly Process _currentProcess = Process.GetCurrentProcess();
     private readonly Stopwatch _cpuStopwatch = Stopwatch.StartNew();
     private TimeSpan _lastCpuTime = TimeSpan.Zero;
     private double _smoothedCpu = 0.0;
@@ -209,12 +210,15 @@ public partial class MainWindow : Window
             if (existingFiles.Count > 0)
             {
                 AddFilesToPlaylist(existingFiles, autoPlay: false);
-
-                if (_settings.LastTrackIndex >= 0 && _settings.LastTrackIndex < _allTracks.Count)
-                {
-                    SelectTrack(_settings.LastTrackIndex);
-                }
             }
+        }
+
+        // Always scan SCmusic folder near FourteenPlayer.exe on startup
+        SyncScMusicFolder();
+
+        if (_settings.LastTrackIndex >= 0 && _settings.LastTrackIndex < _allTracks.Count)
+        {
+            SelectTrack(_settings.LastTrackIndex);
         }
 
         // Apply Custom Cover
@@ -270,8 +274,6 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        SaveCurrentSettings();
-
         if (!_isExplicitExit && _settings.MinimizeToTray)
         {
             e.Cancel = true;
@@ -283,11 +285,17 @@ public partial class MainWindow : Window
             return;
         }
 
+        SaveCurrentSettings();
+
+        _soundCloudWindow?.ForceClose();
+        _soundCloudWindow = null;
+
         _playbackTimer.Stop();
         _perfTimer.Stop();
 
         _discordRpc?.Dispose();
         _audio.Dispose();
+        _currentProcess.Dispose();
 
         if (_notifyIcon != null)
         {
@@ -1832,6 +1840,7 @@ public partial class MainWindow : Window
                 _isExplicitExit = true;
                 _discordRpc?.Dispose();
         _audio.Dispose();
+        _currentProcess.Dispose();
                 if (_notifyIcon != null)
                 {
                     _notifyIcon.Visible = false;
@@ -1886,13 +1895,14 @@ public partial class MainWindow : Window
     private void UpdatePerformanceStats()
     {
         if (!(_settings?.ShowPerfStats ?? true)) return;
+        if (Visibility != Visibility.Visible || WindowState == WindowState.Minimized) return;
         try
         {
-            using var proc = Process.GetCurrentProcess();
-            var curCpuTime = proc.TotalProcessorTime;
+            _currentProcess.Refresh();
+            var curCpuTime = _currentProcess.TotalProcessorTime;
             var elapsedMs = _cpuStopwatch.ElapsedMilliseconds;
 
-            long memoryMB = proc.WorkingSet64 / (1024 * 1024);
+            long memoryMB = _currentProcess.WorkingSet64 / (1024 * 1024);
 
             if (_lastCpuTime == TimeSpan.Zero)
             {
@@ -1932,32 +1942,24 @@ public partial class MainWindow : Window
     {
         ApplyVolume();
 
-        // Fix bogus duration from MediaPlayer (e.g. 10675199 days on fragmented m4a) or <= 0
-        if (duration <= TimeSpan.Zero || duration.TotalHours >= 24)
+        TimeSpan effectiveDuration = duration;
+        if (_currentTrackIndex >= 0 && _currentTrackIndex < _allTracks.Count)
         {
-            if (_currentTrackIndex >= 0 && _currentTrackIndex < _allTracks.Count)
+            var cur = _allTracks[_currentTrackIndex];
+            if (MetadataHelper.TryGetMp4ExactDuration(cur.FilePath, out var exactDur) && exactDur > TimeSpan.Zero)
             {
-                var curTrack = _allTracks[_currentTrackIndex];
-                if (curTrack.Duration > TimeSpan.Zero && curTrack.Duration.TotalHours < 24)
-                {
-                    duration = curTrack.Duration;
-                }
-                else
-                {
-                    duration = MetadataHelper.GetAudioDuration(curTrack.FilePath);
-                }
+                effectiveDuration = exactDur;
+            }
+            if (effectiveDuration > TimeSpan.Zero)
+            {
+                cur.Duration = effectiveDuration;
             }
         }
 
-        if (duration > TimeSpan.Zero && duration.TotalHours < 24)
+        if (effectiveDuration > TimeSpan.Zero)
         {
-            SeekSlider.Maximum = Math.Max(1.0, duration.TotalSeconds);
-            TxtTotalTime.Text = FormatTime(duration);
-
-            if (_currentTrackIndex >= 0 && _currentTrackIndex < _allTracks.Count)
-            {
-                _allTracks[_currentTrackIndex].Duration = duration;
-            }
+            SeekSlider.Maximum = Math.Max(1.0, effectiveDuration.TotalSeconds);
+            TxtTotalTime.Text = FormatTime(effectiveDuration);
         }
 
         if (_currentTrackIndex >= 0 && _currentTrackIndex < _allTracks.Count)
@@ -1973,7 +1975,7 @@ public partial class MainWindow : Window
             if (_currentTrackIndex >= 0 && _currentTrackIndex < _allTracks.Count)
             {
                 var cur = _allTracks[_currentTrackIndex];
-                _discordRpc?.UpdatePlaying(cur.Title, cur.Artist, _audio.Position, duration);
+                _discordRpc?.UpdatePlaying(cur.Title, cur.Artist, _audio.Position, effectiveDuration);
             }
         }
     }
@@ -2004,18 +2006,13 @@ public partial class MainWindow : Window
 
     private void PlaybackTimer_Tick(object? sender, EventArgs e)
     {
-        if (!_isDraggingSeek && _isPlaying)
+        if (!_isDraggingSeek && _isPlaying && Visibility == Visibility.Visible && WindowState != WindowState.Minimized)
         {
             var pos = _audio.Position;
-            if (SeekSlider.Maximum > 0 && pos.TotalSeconds >= SeekSlider.Maximum)
-            {
-                SeekSlider.Value = SeekSlider.Maximum;
-                TxtCurrentTime.Text = FormatTime(TimeSpan.FromSeconds(SeekSlider.Maximum));
-                Player_MediaEnded();
-                return;
-            }
-
-            SeekSlider.Value = Math.Min(SeekSlider.Maximum, pos.TotalSeconds);
+            double sec = pos.TotalSeconds;
+            if (sec > SeekSlider.Maximum) sec = SeekSlider.Maximum;
+            if (sec < 0) sec = 0;
+            SeekSlider.Value = sec;
             TxtCurrentTime.Text = FormatTime(pos);
         }
     }
@@ -2398,137 +2395,61 @@ public partial class MainWindow : Window
 
     #region SoundCloud Downloader
 
+    private SoundCloudWindow? _soundCloudWindow;
+
     private void BtnSoundCloud_Click(object sender, RoutedEventArgs e)
     {
-        SoundCloudModalOverlay.Visibility = Visibility.Visible;
+        if (_soundCloudWindow == null)
+        {
+            _soundCloudWindow = new SoundCloudWindow
+            {
+                Owner = this
+            };
+            _soundCloudWindow.TracksDownloaded += files =>
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    AddFilesToPlaylist(files, autoPlay: false);
+                    SaveCurrentSettings();
+                });
+            };
+        }
+
+        if (!_soundCloudWindow.IsVisible)
+        {
+            _soundCloudWindow.Show();
+        }
+        if (_soundCloudWindow.WindowState == WindowState.Minimized)
+        {
+            _soundCloudWindow.WindowState = WindowState.Normal;
+        }
+        _soundCloudWindow.Activate();
+        _soundCloudWindow.FocusInputAndPrefillFromClipboard();
+    }
+
+    private void SyncScMusicFolder()
+    {
         try
         {
-            if (System.Windows.Clipboard.ContainsText())
+            string scMusicDir = SoundCloudDownloader.GetScMusicDirectory();
+            if (!Directory.Exists(scMusicDir)) return;
+
+            var scFiles = Directory.EnumerateFiles(scMusicDir, "*.*", SearchOption.AllDirectories)
+                .Where(MetadataHelper.IsSupportedAudioFile)
+                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (scFiles.Count > 0)
             {
-                string clip = System.Windows.Clipboard.GetText().Trim();
-                if (clip.Contains("soundcloud.com", StringComparison.OrdinalIgnoreCase))
+                int beforeCount = _allTracks.Count;
+                AddFilesToPlaylist(scFiles, autoPlay: false);
+                if (_allTracks.Count > beforeCount)
                 {
-                    TxtSoundCloudUrl.Text = clip;
+                    SaveCurrentSettings();
                 }
             }
         }
         catch { }
-
-        TxtSoundCloudPlaceholder.Visibility = string.IsNullOrWhiteSpace(TxtSoundCloudUrl.Text)
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-        TxtSoundCloudUrl.Focus();
-        TxtSoundCloudUrl.SelectAll();
-    }
-
-    private void BtnCloseSoundCloud_Click(object sender, RoutedEventArgs e)
-    {
-        SoundCloudModalOverlay.Visibility = Visibility.Collapsed;
-    }
-
-    private void SoundCloudBackdrop_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        BtnCloseSoundCloud_Click(sender, e);
-    }
-
-    private void BtnPasteSoundCloud_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            if (System.Windows.Clipboard.ContainsText())
-            {
-                TxtSoundCloudUrl.Text = System.Windows.Clipboard.GetText().Trim();
-            }
-        }
-        catch { }
-    }
-
-    private void TxtSoundCloudUrl_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        TxtSoundCloudPlaceholder.Visibility = string.IsNullOrWhiteSpace(TxtSoundCloudUrl.Text)
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-    }
-
-    private void TxtSoundCloudUrl_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter)
-        {
-            BtnDownloadSoundCloud_Click(sender, new RoutedEventArgs());
-            e.Handled = true;
-        }
-    }
-
-    private CancellationTokenSource? _soundCloudCts;
-
-    private async void BtnDownloadSoundCloud_Click(object sender, RoutedEventArgs e)
-    {
-        string url = TxtSoundCloudUrl.Text.Trim();
-        if (string.IsNullOrWhiteSpace(url) || !url.Contains("soundcloud.com", StringComparison.OrdinalIgnoreCase))
-        {
-            TxtSoundCloudStatus.Foreground = new SolidColorBrush(MediaColor.FromRgb(0xEF, 0x44, 0x44));
-            TxtSoundCloudStatus.Text = "Пожалуйста, введите корректную ссылку на трек или плейлист SoundCloud.";
-            return;
-        }
-
-        BtnDownloadSoundCloud.IsEnabled = false;
-        TxtSoundCloudStatus.Foreground = (Brush)FindResource("TextSecondary");
-        TxtSoundCloudStatus.Text = "Подключение к SoundCloud...";
-        PbSoundCloud.Value = 0;
-
-        _soundCloudCts = new CancellationTokenSource();
-
-        try
-        {
-            var progress = new Progress<DownloadProgressInfo>(info =>
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    TxtSoundCloudStatus.Foreground = (Brush)FindResource("TextSecondary");
-                    TxtSoundCloudStatus.Text = info.Message;
-                    PbSoundCloud.Value = info.ProgressPercentage;
-                });
-            });
-
-            var downloadedFiles = await Task.Run(async () =>
-            {
-                return await SoundCloudDownloader.DownloadAsync(url, progress, _soundCloudCts.Token);
-            });
-
-            if (downloadedFiles.Count > 0)
-            {
-                // Add downloaded tracks to "Добавленное" (main library pool)
-                AddFilesToPlaylist(downloadedFiles, autoPlay: false);
-                SaveCurrentSettings();
-
-                TxtSoundCloudStatus.Foreground = new SolidColorBrush(MediaColor.FromRgb(0x10, 0xB9, 0x81));
-                TxtSoundCloudStatus.Text = downloadedFiles.Count == 1
-                    ? $"✓ Скачано в Downloads: {Path.GetFileName(downloadedFiles[0])} и добавлено в «Добавленное»!"
-                    : $"✓ Скачано {downloadedFiles.Count} трек(ов) в Downloads и добавлено в «Добавленное»!";
-                PbSoundCloud.Value = 100;
-                TxtSoundCloudUrl.Text = "";
-            }
-            else
-            {
-                TxtSoundCloudStatus.Foreground = new SolidColorBrush(MediaColor.FromRgb(0xEF, 0x44, 0x44));
-                TxtSoundCloudStatus.Text = "Не удалось загрузить трек(и).";
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            TxtSoundCloudStatus.Foreground = new SolidColorBrush(MediaColor.FromRgb(0xEF, 0x44, 0x44));
-            TxtSoundCloudStatus.Text = "Загрузка отменена.";
-        }
-        catch (Exception ex)
-        {
-            TxtSoundCloudStatus.Foreground = new SolidColorBrush(MediaColor.FromRgb(0xEF, 0x44, 0x44));
-            TxtSoundCloudStatus.Text = "Ошибка загрузки: " + ex.Message;
-        }
-        finally
-        {
-            BtnDownloadSoundCloud.IsEnabled = true;
-            _soundCloudCts = null;
-        }
     }
 
     #endregion
@@ -2540,39 +2461,37 @@ public partial class MainWindow : Window
     public void AddFilesToPlaylist(IEnumerable<string> filePaths, bool autoPlay = true)
     {
         bool wasEmpty = _allTracks.Count == 0;
+        var existingPaths = new HashSet<string>(_allTracks.Select(t => t.FilePath), StringComparer.OrdinalIgnoreCase);
         bool addedAny = false;
 
         foreach (var path in filePaths)
         {
             if (!MetadataHelper.IsSupportedAudioFile(path)) continue;
-            if (_allTracks.Any(t => t.FilePath.Equals(path, StringComparison.OrdinalIgnoreCase))) continue;
+            if (!existingPaths.Add(path)) continue;
 
             var (title, artist, album) = MetadataHelper.ReadBasicTags(path);
-            var dur = MetadataHelper.GetAudioDuration(path);
             var item = new TrackItem
             {
                 TrackNumber = _allTracks.Count + 1,
                 FilePath = path,
                 Title = title,
                 Artist = artist,
-                Album = album,
-                Duration = dur
+                Album = album
             };
+
+            if (MetadataHelper.TryGetMp4ExactDuration(path, out var exactDur) && exactDur > TimeSpan.Zero)
+            {
+                item.Duration = exactDur;
+            }
+
             _allTracks.Add(item);
             addedAny = true;
-
-            if (_activePlaylist != null && !_activePlaylist.TrackPaths.Contains(path, StringComparer.OrdinalIgnoreCase))
-            {
-                _activePlaylist.TrackPaths.Add(path);
-            }
         }
 
-        if (addedAny)
-        {
-            ApplyFilter();
-            UpdateTrackCountLabel();
-            SaveCurrentSettings();
-        }
+        if (!addedAny) return;
+
+        ApplyFilter();
+        UpdateTrackCountLabel();
 
         if (wasEmpty && autoPlay && _allTracks.Count > 0)
         {
@@ -2629,15 +2548,9 @@ public partial class MainWindow : Window
         }
 
         _allTracks.Remove(track);
-        if (_activePlaylist != null)
-        {
-            _activePlaylist.TrackPaths.RemoveAll(p => p.Equals(track.FilePath, StringComparison.OrdinalIgnoreCase));
-        }
-
         ReorderTrackNumbers();
         ApplyFilter();
         UpdateTrackCountLabel();
-        SaveCurrentSettings();
 
         if (_allTracks.Count > 0 && _currentTrackIndex >= 0)
         {
@@ -3066,15 +2979,9 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 return;
             }
-            if (SoundCloudModalOverlay.Visibility == Visibility.Visible)
-            {
-                BtnCloseSoundCloud_Click(sender, e);
-                e.Handled = true;
-                return;
-            }
         }
 
-        if (TxtSearch.IsFocused || TxtRenameInput.IsFocused || TxtNicknameInput.IsFocused || TxtNewPlaylistName.IsFocused || TxtSoundCloudUrl.IsFocused || (TxtDiscordCoverUrl != null && TxtDiscordCoverUrl.IsFocused)) return;
+        if (TxtSearch.IsFocused || TxtRenameInput.IsFocused || TxtNicknameInput.IsFocused || TxtNewPlaylistName.IsFocused || (TxtDiscordCoverUrl != null && TxtDiscordCoverUrl.IsFocused)) return;
 
         switch (e.Key)
         {

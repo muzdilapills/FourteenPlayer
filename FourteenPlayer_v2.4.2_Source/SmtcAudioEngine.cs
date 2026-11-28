@@ -66,21 +66,6 @@ public class SmtcAudioEngine : IDisposable
         _player.MediaOpened += (s, e) =>
         {
             var duration = _player.PlaybackSession.NaturalDuration;
-            if (duration <= TimeSpan.Zero || duration.TotalHours >= 24)
-            {
-                if (_currentTrack != null)
-                {
-                    if (_currentTrack.Duration > TimeSpan.Zero && _currentTrack.Duration.TotalHours < 24)
-                    {
-                        duration = _currentTrack.Duration;
-                    }
-                    else
-                    {
-                        duration = MetadataHelper.GetAudioDuration(_currentTrack.FilePath);
-                    }
-                }
-            }
-
             if (_currentTrack != null)
             {
                 UpdateOverlay(_currentTrack, _smtc.PlaybackStatus == MediaPlaybackStatus.Playing);
@@ -267,17 +252,7 @@ public class SmtcAudioEngine : IDisposable
         }
     }
 
-    public TimeSpan Duration
-    {
-        get
-        {
-            var nat = _player.PlaybackSession.NaturalDuration;
-            if (nat > TimeSpan.Zero && nat.TotalHours < 24) return nat;
-            if (_currentTrack != null && _currentTrack.Duration > TimeSpan.Zero && _currentTrack.Duration.TotalHours < 24)
-                return _currentTrack.Duration;
-            return TimeSpan.Zero;
-        }
-    }
+    public TimeSpan Duration => _player.PlaybackSession.NaturalDuration;
 
     public double Volume
     {

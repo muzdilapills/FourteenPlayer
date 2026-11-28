@@ -6,14 +6,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>FourteenPlayer_v2.4_Setup</AssemblyName>
+    <AssemblyName>FourteenPlayer_v2.4.2_Setup</AssemblyName>
     <RootNamespace>FourteenPlayer.Installer</RootNamespace>
     <Product>FourteenPlayer Setup</Product>
-    <Title>FourteenPlayer_v2.4_Setup</Title>
-    <Version>2.4.0</Version>
-    <AssemblyVersion>2.4.0.0</AssemblyVersion>
-    <FileVersion>2.4.0.0</FileVersion>
-    <InformationalVersion>v2.4</InformationalVersion>
+    <Title>FourteenPlayer_v2.4.2_Setup</Title>
+    <Version>2.4.2</Version>
+    <AssemblyVersion>2.4.2.0</AssemblyVersion>
+    <FileVersion>2.4.2.0</FileVersion>
+    <InformationalVersion>v2.4.2</InformationalVersion>
     <ApplicationIcon>app_icon.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>false</SelfContained>
